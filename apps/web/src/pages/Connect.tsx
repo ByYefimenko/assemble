@@ -32,12 +32,7 @@ export default function Connect() {
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
-      <StepHero
-        key={connected ? 'connected' : 'idle'}
-        variant={connected ? 'done' : 'right'}
-        title={t('connectTitle')}
-        body={t('connectBody')}
-      />
+      <StepHero variant="right" title={t('connectTitle')} body={t('connectBody')} />
 
       <div className="mt-8 flex items-center justify-between border-b border-hairline pb-4">
         <div className="min-w-0">
