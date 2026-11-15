@@ -11,7 +11,7 @@ const envSchema = z
   .object({
     PORT: z.string().default('3000'),
     PUBLIC_BASE_URL: z.string().url(),
-    DB_PATH: z.string().default('./data/tonassemble.sqlite'),
+    DB_PATH: z.string().default('./data/assemble.sqlite'),
     TON_RPC_URL: z.string().min(1),
     TON_NETWORK: z.enum(['mainnet']).default('mainnet'),
     TON_PROXY_ADNL_HEX: z.string().optional(),

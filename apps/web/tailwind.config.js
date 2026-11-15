@@ -4,22 +4,32 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Figtree', 'Avenir Next', 'system-ui', 'sans-serif'],
+        serif: ['Newsreader', 'Times New Roman', 'Georgia', 'serif'],
       },
       colors: {
+        ink: '#000000',
+        paper: '#ffffff',
+        fog: '#f1f1f1',
+        graphite: '#4a4a4a',
+        mist: '#9a9a9a',
+        hairline: '#e4e4e4',
+        // Legacy aliases kept so any stray utility still resolves to the new palette.
         tg: {
-          bg: 'var(--tg-theme-bg-color, #0f1419)',
-          text: 'var(--tg-theme-text-color, #e7e9ea)',
-          hint: 'var(--tg-theme-hint-color, #71767b)',
-          link: 'var(--tg-theme-link-color, #1d9bf0)',
-          button: 'var(--tg-theme-button-color, #1d9bf0)',
-          'button-text': 'var(--tg-theme-button-text-color, #fff)',
-          secondary: 'var(--tg-theme-secondary-bg-color, #16181c)',
+          bg: '#ffffff',
+          text: '#000000',
+          hint: '#9a9a9a',
+          link: '#000000',
+          button: '#000000',
+          'button-text': '#ffffff',
+          secondary: '#f1f1f1',
         },
       },
       borderRadius: {
-        'app': 'var(--app-radius, 16px)',
-        'app-sm': 'var(--app-radius-sm, 12px)',
+        ink: '4px',
+      },
+      letterSpacing: {
+        cap: '0.08em',
       },
     },
   },

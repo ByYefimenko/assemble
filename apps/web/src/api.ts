@@ -52,7 +52,7 @@ export async function getDomains(): Promise<{
   return handleRes(res);
 }
 
-export async function verifyDomain(domain: string, accessKey?: string): Promise<{
+export async function verifyDomain(domain: string): Promise<{
   ok: boolean;
   domain: string;
   ownerAddress: string;
@@ -60,21 +60,9 @@ export async function verifyDomain(domain: string, accessKey?: string): Promise<
   const res = await fetch(`${API_URL}/api/domains/verify`, {
     method: 'POST',
     headers: headers(),
-    body: JSON.stringify({ domain: domain.trim().toLowerCase(), accessKey: accessKey?.trim() || undefined }),
+    body: JSON.stringify({ domain: domain.trim().toLowerCase() }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error((data as { error?: string }).error || res.statusText) as Error & { requiresAccessKey?: boolean };
-    (err as Error & { requiresAccessKey?: boolean }).requiresAccessKey = !!(data as { requiresAccessKey?: boolean }).requiresAccessKey;
-    throw err;
-  }
-  return data as { ok: boolean; domain: string; ownerAddress: string };
-}
-
-export function is4nDomain(domain: string): boolean {
-  const d = domain.trim().toLowerCase();
-  if (!d.endsWith('.ton')) return false;
-  return /^[0-9]{4}$/.test(d.slice(0, -4));
+  return handleRes(res);
 }
 
 export async function createSite(params: {
@@ -82,7 +70,6 @@ export async function createSite(params: {
   template: string;
   data: unknown;
   slug?: string;
-  accessKey?: string;
 }): Promise<{ ok: boolean; siteId: number }> {
   const res = await fetch(`${API_URL}/api/sites`, {
     method: 'POST',

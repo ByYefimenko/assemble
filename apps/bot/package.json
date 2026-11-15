@@ -1,7 +1,7 @@
 {
   "name": "@ton-site-builder/bot",
   "version": "1.0.0",
-  "description": "Telegram bot for TonAssemble.",
+  "description": "Telegram bot for Assemble.",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

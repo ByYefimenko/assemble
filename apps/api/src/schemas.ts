@@ -26,7 +26,6 @@ export const connectQuerySchema = z.object({
 
 export const verifyDomainBodySchema = z.object({
   domain: z.string().min(4).max(126),
-  accessKey: z.string().optional(),
 });
 
 export const createSiteBodySchema = z.object({
@@ -34,7 +33,6 @@ export const createSiteBodySchema = z.object({
   template: templateIdSchema,
   data: z.record(z.string(), z.unknown()),
   slug: z.string().max(64).optional(),
-  accessKey: z.string().optional(),
 });
 
 /** Live preview renders an unsaved document, so validate the full shape. */

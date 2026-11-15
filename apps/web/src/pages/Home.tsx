@@ -1,87 +1,39 @@
-import { useTonConnectUI, TonConnectButton, useTonAddress } from '@tonconnect/ui-react';
-import { useEffect, useState } from 'react';
+import { useTonConnectUI } from '@tonconnect/ui-react';
 import { useNavigate } from 'react-router-dom';
-import { linkWallet } from '../api';
+import Blob from '../components/Blob';
+import Logo from '../components/Logo';
 import { useLang } from '../context/LangContext';
 
+/** Cover: masthead, artwork, title, byline, one action. */
 export default function Home() {
-  const [tonConnectUI] = useTonConnectUI();
-  const address = useTonAddress();
   const navigate = useNavigate();
   const { t } = useLang();
-  const [walletLinkError, setWalletLinkError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!tonConnectUI?.connected || !address) {
-      setWalletLinkError(null);
-      return;
-    }
-    const wallet = tonConnectUI.wallet;
-    const account = wallet?.account;
-    if (account?.chain === '-239' || account?.chain === 'mainnet') {
-      linkWallet(account.address, account.chain)
-        .then(() => setWalletLinkError(null))
-        .catch(() => setWalletLinkError(t('walletLinkFailed')));
-    }
-  }, [tonConnectUI?.connected, address, tonConnectUI?.wallet, t]);
-
-  const shortAddress = address ? `${address.slice(0, 8)}…${address.slice(-6)}` : '';
+  const [tonConnectUI] = useTonConnectUI();
+  const connected = !!tonConnectUI?.connected;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('welcomeTitle')}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-tg-hint">
-          {t('welcomeIntro')}
-        </p>
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+      <div className="pt-1">
+        <Logo size={26} />
       </div>
 
-      <section className="card-app">
-        <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-[#0088CC]/90 to-[#00C6A0]/90 text-xs font-bold text-white shadow-sm">1</span>
-          <h2 className="text-sm font-medium text-tg-text">{t('connectWallet')}</h2>
-        </div>
-        {tonConnectUI?.connected && address ? (
-          <p className="mb-3 text-sm text-tg-hint">
-            {t('connectedPrefix')} {shortAddress}
-          </p>
-        ) : (
-          <p className="mb-3 text-sm text-tg-hint">{t('connectWalletHint')}</p>
-        )}
-        {walletLinkError && (
-          <p className="mb-3 text-sm text-red-400">{walletLinkError}</p>
-        )}
-        <TonConnectButton />
-      </section>
+      <div className="-mx-5 mt-4">
+        <Blob variant="cover" />
+      </div>
 
-      <section className="card-app">
-        <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-[#0088CC]/90 to-[#00C6A0]/90 text-xs font-bold text-white shadow-sm">2</span>
-          <h2 className="text-sm font-medium text-tg-text">{t('addDomain')} &amp; {t('verify')}</h2>
-        </div>
-        <p className="mb-4 text-sm text-tg-hint">{t('welcomeSubtitle')}</p>
-        <button type="button" onClick={() => navigate('/domains')} className="btn-primary">
-          {t('domains')}
-        </button>
-      </section>
+      <h1 className="display-xl mt-9 max-w-[16ch]">{t('coverTitle')}</h1>
+      <p className="mt-3 text-[13px] text-graphite">{t('coverByline')}</p>
+      <p className="body-copy mt-5 max-w-[42ch]">{t('coverBody')}</p>
 
-      <section className="card-app">
-        <div className="mb-3 flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-[#0088CC]/90 to-[#00C6A0]/90 text-xs font-bold text-white shadow-sm">3</span>
-          <h2 className="text-sm font-medium text-tg-text">{t('createSite')}</h2>
-        </div>
-        <p className="mb-4 text-sm text-tg-hint">{t('step2Hint')}</p>
-        <button type="button" onClick={() => navigate('/create')} className="btn-secondary">
-          {t('createSite')}
+      <div className="mt-auto pt-10">
+        <button
+          type="button"
+          onClick={() => navigate(connected ? '/domains' : '/connect')}
+          className="btn-ink"
+        >
+          {connected ? t('continueLabel') : t('getStarted')}
         </button>
-      </section>
-
-      <section className="card-app">
-        <h2 className="mb-3 text-sm font-medium text-tg-text">{t('mySites')}</h2>
-        <button type="button" onClick={() => navigate('/sites')} className="btn-secondary">
-          {t('mySites')}
-        </button>
-      </section>
+      </div>
     </div>
   );
 }

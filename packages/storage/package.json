@@ -1,7 +1,7 @@
 {
   "name": "@ton-site-builder/storage",
   "version": "1.0.0",
-  "description": "TON Storage integration for TonAssemble.",
+  "description": "TON Storage integration for Assemble.",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

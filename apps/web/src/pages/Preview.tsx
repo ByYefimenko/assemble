@@ -1,6 +1,8 @@
-import { useParams, Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import StepHero from '../components/StepHero';
 import { useLang } from '../context/LangContext';
 
+/** Step 4: the rendered site, full width, with Publish as the only forward action. */
 export default function Preview() {
   const { siteId } = useParams<{ siteId: string }>();
   const { t } = useLang();
@@ -11,10 +13,10 @@ export default function Preview() {
 
   if (!validId) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('previewTitle')}</h1>
-        <p className="text-sm text-tg-hint">{t('invalidSiteId')}</p>
-        <Link to="/sites" className="btn-secondary inline-block text-center">
+      <div className="mt-8 space-y-5">
+        <h1 className="display-lg">{t('previewTitle')}</h1>
+        <p className="body-copy">{t('invalidSiteId')}</p>
+        <Link to="/sites" className="btn-line">
           {t('backToMySites')}
         </Link>
       </div>
@@ -22,26 +24,27 @@ export default function Preview() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('previewTitle')}</h1>
-        <Link
-          to={`/publish/${id}`}
-          className="rounded-lg bg-tg-button px-3 py-1.5 text-sm font-medium text-tg-button-text"
-        >
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+      <StepHero variant="right" title={t('previewStepTitle')} body={t('previewStepBody')} compact />
+
+      <div className="mt-6 overflow-hidden rounded-ink border border-ink">
+        <iframe src={previewSrc} title={t('previewTitle')} className="block h-[62vh] w-full border-0 bg-paper" sandbox="allow-scripts" />
+      </div>
+      <div className="mt-2 flex items-center justify-between text-[12px] text-mist">
+        <span>{t('livePreview')}</span>
+        <a href={previewSrc} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">
+          {t('openFullSize')}
+        </a>
+      </div>
+
+      <div className="mt-auto space-y-3 pt-8">
+        <Link to={`/publish/${id}`} className="btn-ink">
           {t('publish')}
         </Link>
+        <Link to={`/edit/${id}`} className="btn-line">
+          {t('edit')}
+        </Link>
       </div>
-      {previewSrc ? (
-        <iframe
-          src={previewSrc}
-          title={t('previewTitle')}
-          className="h-[70vh] w-full rounded-xl border border-white/10 bg-white/5"
-          sandbox="allow-scripts"
-        />
-      ) : (
-        <p className="text-sm text-tg-hint">{t('noSiteSelected')}</p>
-      )}
     </div>
   );
 }

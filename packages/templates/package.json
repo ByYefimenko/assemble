@@ -1,7 +1,7 @@
 {
   "name": "@ton-site-builder/templates",
   "version": "1.0.0",
-  "description": "Static site templates for TonAssemble.",
+  "description": "Static site templates for Assemble.",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

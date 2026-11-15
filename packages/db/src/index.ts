@@ -1,12 +1,7 @@
-import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
 import { z } from 'zod';
 import path from 'node:path';
 import fs from 'node:fs';
-
-export function hashAccessKey(key: string): string {
-  return crypto.createHash('sha256').update(key.trim()).digest('hex');
-}
 
 export type SiteStatus = 'draft' | 'uploading' | 'waiting_dns_tx' | 'published' | 'failed';
 
@@ -95,14 +90,6 @@ export class Db {
         FOREIGN KEY (domain_id) REFERENCES domains(id)
       )
     `;
-    const createAccessKeys = `
-      CREATE TABLE IF NOT EXISTS access_keys (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        key_hash TEXT NOT NULL UNIQUE,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL
-      )
-    `;
     const createSiteDomains = `
       CREATE TABLE IF NOT EXISTS site_domains (
         site_id INTEGER NOT NULL,
@@ -117,7 +104,6 @@ export class Db {
       this.db.exec(createUsers);
       this.db.exec(createDomains);
       this.db.exec(createSites);
-      this.db.exec(createAccessKeys);
       this.db.exec(createSiteDomains);
       this.db.exec('COMMIT');
     } catch (e) {
@@ -372,18 +358,6 @@ export class Db {
       )
       .all(siteId) as DomainRow[];
     return rows;
-  }
-
-  createAccessKey(keyHash: string, createdBy: string): void {
-    const now = new Date().toISOString();
-    this.db.prepare('INSERT INTO access_keys (key_hash, created_by, created_at) VALUES (?, ?, ?)').run(keyHash, createdBy, now);
-  }
-
-  consumeAccessKey(keyHash: string): boolean {
-    const row = this.db.prepare('SELECT id FROM access_keys WHERE key_hash = ?').get(keyHash) as { id: number } | undefined;
-    if (!row) return false;
-    this.db.prepare('DELETE FROM access_keys WHERE key_hash = ?').run(keyHash);
-    return true;
   }
 
   /** Latest published site for a domain (by domain_id), via site_domains so multiple domains can point to one site. */

@@ -1,7 +1,7 @@
 {
   "name": "@ton-site-builder/blockchain",
   "version": "1.0.0",
-  "description": "TON blockchain client helpers for TonAssemble.",
+  "description": "TON blockchain client helpers for Assemble.",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

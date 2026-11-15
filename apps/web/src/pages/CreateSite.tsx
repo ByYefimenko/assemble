@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PRESETS, SiteDocument, getPreset } from '@ton-site-builder/templates/editor';
-import { createSite, getDomains, is4nDomain } from '../api';
+import { createSite, getDomains } from '../api';
 import SiteBuilder from '../builder/SiteBuilder';
+import StepHero from '../components/StepHero';
 import { useLang } from '../context/LangContext';
 
 const DEFAULT_PRESET = PRESETS[0].id;
 
+/** Step 3: design the site. */
 export default function CreateSite() {
   const navigate = useNavigate();
   const { t } = useLang();
@@ -20,14 +22,18 @@ export default function CreateSite() {
   const [domainId, setDomainId] = useState('');
   const [saleDomain, setSaleDomain] = useState('');
   const [slug, setSlug] = useState('');
-  const [accessKey, setAccessKey] = useState('');
   const [presetId, setPresetId] = useState(DEFAULT_PRESET);
 
   const initialDoc = useMemo<SiteDocument>(() => getPreset(DEFAULT_PRESET)!.build(), []);
 
   useEffect(() => {
     getDomains()
-      .then((r) => r.ok && setDomains(r.domains))
+      .then((r) => {
+        if (!r.ok) return;
+        setDomains(r.domains);
+        const first = r.domains.find((d) => d.verified);
+        if (first) setDomainId(String(first.id));
+      })
       .catch(() => setLoadError(t('loadDomainsFailed')))
       .finally(() => setLoading(false));
   }, [t]);
@@ -66,11 +72,6 @@ export default function CreateSite() {
       setFormError(isForSale ? t('enterDomainRequired') : t('selectDomainRequired'));
       return;
     }
-    if (!is4nDomain(effectiveDomain) && !accessKey.trim()) {
-      setFormError(t('non4nNeedKey'));
-      return;
-    }
-
     setFormError(null);
     setSubmitting(true);
     createSite({
@@ -78,7 +79,6 @@ export default function CreateSite() {
       template: presetId,
       data: doc as unknown as Record<string, unknown>,
       slug: slug.trim() || undefined,
-      accessKey: !is4nDomain(effectiveDomain) ? accessKey.trim() || undefined : undefined,
     })
       .then((r) => {
         if (r.ok) navigate(`/preview/${r.siteId}`);
@@ -87,13 +87,13 @@ export default function CreateSite() {
       .finally(() => setSubmitting(false));
   };
 
-  if (loading) return <p className="text-sm text-tg-hint">{t('loading')}</p>;
+  if (loading) return <p className="mt-8 text-[14px] text-mist">{t('loading')}</p>;
 
   if (loadError) {
     return (
-      <div className="space-y-4">
-        <p className="text-sm text-red-400">{loadError}</p>
-        <Link to="/" className="btn-secondary inline-block text-center">
+      <div className="mt-8 space-y-5">
+        <p className="body-copy">{loadError}</p>
+        <Link to="/" className="btn-line">
           {t('home')}
         </Link>
       </div>
@@ -101,33 +101,30 @@ export default function CreateSite() {
   }
 
   const header = (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('createSiteTitle')}</h1>
-        <p className="mt-1 text-sm text-tg-hint">{t('step2Hint')}</p>
-      </div>
+    <div>
+      <StepHero variant="grid" title={t('designTitle')} body={t('designBody')} compact />
 
       {verifiedDomains.length === 0 && !isForSale ? (
-        <div className="card-app space-y-3">
-          <p className="text-sm text-tg-hint">{t('noVerifiedDomains')}</p>
-          <Link to="/domains" className="btn-primary inline-block text-center">
+        <div className="mt-6 space-y-4">
+          <p className="body-copy">{t('noVerifiedDomains')}</p>
+          <Link to="/domains" className="btn-line">
             {t('goToDomains')}
           </Link>
         </div>
       ) : (
-        <div className="card-app space-y-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-tg-hint">{t('domains')}</span>
+            <span className="mb-1 block text-[13px] text-graphite">{t('domainLabel')}</span>
             {isForSale ? (
               <input
                 type="text"
                 value={saleDomain}
                 onChange={(e) => setSaleDomain(e.target.value)}
                 placeholder={t('domainExamplePlaceholder')}
-                className="input-app"
+                className="input-line"
               />
             ) : (
-              <select value={domainId} onChange={(e) => setDomainId(e.target.value)} className="input-app">
+              <select value={domainId} onChange={(e) => setDomainId(e.target.value)} className="input-line">
                 <option value="">{t('selectDomain')}</option>
                 {verifiedDomains.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -139,7 +136,7 @@ export default function CreateSite() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-tg-hint">{t('previewUrlSlug')}</span>
+            <span className="mb-1 block text-[13px] text-graphite">{t('previewUrlSlug')}</span>
             <input
               type="text"
               value={slug}
@@ -147,25 +144,13 @@ export default function CreateSite() {
                 setSlug(e.target.value.replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 64))
               }
               placeholder={t('slugPlaceholder')}
-              className="input-app"
+              autoCapitalize="none"
+              className="input-line-soft"
             />
-            <span className="mt-1 block text-[11px] text-tg-hint/70">
+            <span className="mt-1.5 block truncate text-[12px] text-mist">
               {publicBase}/{slug || t('slugPlaceholder')}
             </span>
           </label>
-
-          {effectiveDomain && !is4nDomain(effectiveDomain) && (
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-tg-hint">{t('accessKeyLabel')}</span>
-              <input
-                type="text"
-                value={accessKey}
-                onChange={(e) => setAccessKey(e.target.value)}
-                placeholder={t('accessKeyPlaceholder')}
-                className="input-app"
-              />
-            </label>
-          )}
         </div>
       )}
     </div>
@@ -179,15 +164,15 @@ export default function CreateSite() {
       header={header}
       docTransform={applyDomain}
       footer={(doc) => (
-        <div className="space-y-3 pt-1">
-          {formError && <p className="text-sm text-red-400">{formError}</p>}
+        <div className="space-y-3 pt-2">
+          {formError && <p className="text-[13px] text-ink">{formError}</p>}
           <button
             type="button"
             onClick={() => submit(doc)}
             disabled={submitting || (verifiedDomains.length === 0 && !isForSale)}
-            className="btn-primary disabled:opacity-50"
+            className="btn-ink"
           >
-            {submitting ? t('creating') : t('createAndPreview')}
+            {submitting ? t('creating') : t('nextStep')}
           </button>
         </div>
       )}

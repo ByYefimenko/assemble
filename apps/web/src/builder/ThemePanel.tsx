@@ -14,13 +14,13 @@ import { Choice, Field } from './fields';
 // is pure CSS so it survives a frozen TON Storage bag.
 
 const ACCENT_PRESETS = [
+  { name: 'Black', hex: '#000000' },
   { name: 'Blue', hex: '#3b82f6' },
   { name: 'Cyan', hex: '#06b6d4' },
   { name: 'Green', hex: '#22c55e' },
   { name: 'Amber', hex: '#f59e0b' },
   { name: 'Orange', hex: '#f97316' },
   { name: 'Purple', hex: '#a855f7' },
-  { name: 'Violet', hex: '#8b5cf6' },
   { name: 'Rose', hex: '#f43f5e' },
 ];
 
@@ -42,27 +42,35 @@ export default function ThemePanel({
   const accent = theme.accent ?? '#3b82f6';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Field label="Accent colour">
-        <div className="flex flex-wrap gap-2">
-          {ACCENT_PRESETS.map(({ name, hex }) => (
-            <button
-              key={hex}
-              type="button"
-              title={name}
-              onClick={() => onTheme({ accent: hex })}
-              className={`h-8 w-8 rounded-xl border-2 transition-all ${
-                accent.toLowerCase() === hex ? 'scale-110 border-tg-button' : 'border-white/20 hover:border-white/40'
-              }`}
-              style={{ backgroundColor: hex }}
-            />
-          ))}
-          <label className="relative h-8 w-8 overflow-hidden rounded-xl border-2 border-white/20 transition-colors hover:border-white/40">
+        <div className="flex flex-wrap gap-2.5">
+          {ACCENT_PRESETS.map(({ name, hex }) => {
+            const on = accent.toLowerCase() === hex;
+            return (
+              <button
+                key={hex}
+                type="button"
+                title={name}
+                aria-label={name}
+                aria-pressed={on}
+                onClick={() => onTheme({ accent: hex })}
+                className="flex h-9 w-9 items-center justify-center rounded-ink border transition-colors"
+                style={{ borderColor: on ? '#000' : '#e4e4e4' }}
+              >
+                <span className="block h-5 w-5 rounded-[2px]" style={{ backgroundColor: hex }} />
+              </button>
+            );
+          })}
+          <label className="relative flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-ink border border-hairline">
+            <span className="text-[13px] text-ink" aria-hidden>
+              +
+            </span>
             <input
               type="color"
               value={accent}
               onChange={(e) => onTheme({ accent: e.target.value })}
-              className="absolute -inset-2 h-[200%] w-[200%] cursor-pointer border-0 p-0"
+              className="absolute inset-0 cursor-pointer opacity-0"
               aria-label="Custom accent colour"
             />
           </label>
@@ -70,11 +78,7 @@ export default function ThemePanel({
       </Field>
 
       <Field label="Colour mode">
-        <Choice
-          value={theme.mode}
-          onChange={(v) => onTheme({ mode: v })}
-          options={opts(MODE_IDS, { auto: 'Auto' })}
-        />
+        <Choice value={theme.mode} onChange={(v) => onTheme({ mode: v })} options={opts(MODE_IDS, { auto: 'Auto' })} />
       </Field>
 
       <Field label="Background">

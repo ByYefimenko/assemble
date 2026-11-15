@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { SiteDocument } from '@ton-site-builder/templates/editor';
 import { getSite, updateSite } from '../api';
 import SiteBuilder from '../builder/SiteBuilder';
+import StepHero from '../components/StepHero';
 import { useLang } from '../context/LangContext';
 
 export default function EditSite() {
@@ -68,13 +69,13 @@ export default function EditSite() {
       .finally(() => setSubmitting(false));
   };
 
-  if (loading) return <p className="text-sm text-tg-hint">{t('loading')}</p>;
+  if (loading) return <p className="mt-8 text-[14px] text-mist">{t('loading')}</p>;
 
   if (error && !doc) {
     return (
-      <div className="space-y-4">
-        <p className="text-sm text-red-400">{error}</p>
-        <button type="button" onClick={() => navigate('/sites')} className="btn-secondary">
+      <div className="mt-8 space-y-5">
+        <p className="body-copy">{error}</p>
+        <button type="button" onClick={() => navigate('/sites')} className="btn-line">
           {t('backToMySites')}
         </button>
       </div>
@@ -84,32 +85,22 @@ export default function EditSite() {
   if (!doc) return null;
 
   const header = (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('editSite')}</h1>
-        {domainName && <p className="mt-1 text-sm text-tg-hint">{domainName}</p>}
-      </div>
+    <div>
+      <StepHero variant="grid" title={t('editSite')} body={domainName || undefined} compact />
 
-      {wasLegacy && (
-        <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.07] p-3">
-          <p className="text-xs leading-relaxed text-amber-200/90">{t('legacyConverted')}</p>
-        </div>
-      )}
+      {wasLegacy && <p className="mt-5 border-l-2 border-ink pl-3 text-[13px] leading-snug text-graphite">{t('legacyConverted')}</p>}
 
-      <div className="card-app">
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-tg-hint">{t('previewUrlSlug')}</span>
-          <input
-            type="text"
-            value={slug}
-            onChange={(e) =>
-              setSlug(e.target.value.replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 64))
-            }
-            placeholder={t('slugPlaceholder')}
-            className="input-app"
-          />
-        </label>
-      </div>
+      <label className="mt-6 block">
+        <span className="mb-1 block text-[13px] text-graphite">{t('previewUrlSlug')}</span>
+        <input
+          type="text"
+          value={slug}
+          onChange={(e) => setSlug(e.target.value.replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 64))}
+          placeholder={t('slugPlaceholder')}
+          autoCapitalize="none"
+          className="input-line-soft"
+        />
+      </label>
     </div>
   );
 
@@ -125,14 +116,9 @@ export default function EditSite() {
       // Swapping preset would discard existing content.
       showGallery={false}
       footer={(next) => (
-        <div className="space-y-3 pt-1">
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <button
-            type="button"
-            onClick={() => submit(next)}
-            disabled={submitting}
-            className="btn-primary disabled:opacity-50"
-          >
+        <div className="space-y-3 pt-2">
+          {error && <p className="text-[13px] text-ink">{error}</p>}
+          <button type="button" onClick={() => submit(next)} disabled={submitting} className="btn-ink">
             {submitting ? t('saving') : t('saveChanges')}
           </button>
         </div>

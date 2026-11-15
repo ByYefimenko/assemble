@@ -1,4 +1,5 @@
 import type { Block, BlockType } from '@ton-site-builder/templates/editor';
+import { useLang } from '../context/LangContext';
 import BlockFields from './BlockFields';
 import type { DraftAction } from './useSiteDraft';
 
@@ -6,16 +7,16 @@ import type { DraftAction } from './useSiteDraft';
 // so the list stays navigable on a phone.
 
 const BLOCK_LABELS: Record<BlockType, { name: string; glyph: string }> = {
-  profile: { name: 'Profile', glyph: '👤' },
-  hero: { name: 'Headline', glyph: '✨' },
-  links: { name: 'Links', glyph: '🔗' },
+  profile: { name: 'Profile', glyph: '◯' },
+  hero: { name: 'Headline', glyph: 'H' },
+  links: { name: 'Links', glyph: '↗' },
   features: { name: 'Features', glyph: '▦' },
   text: { name: 'Text', glyph: '¶' },
-  gallery: { name: 'Gallery', glyph: '🖼' },
+  gallery: { name: 'Gallery', glyph: '▣' },
   faq: { name: 'FAQ', glyph: '?' },
-  contact: { name: 'Contact', glyph: '✉' },
+  contact: { name: 'Contact', glyph: '@' },
   socials: { name: 'Socials', glyph: '◎' },
-  'for-sale': { name: 'For sale', glyph: '💎' },
+  'for-sale': { name: 'For sale', glyph: '◆' },
   divider: { name: 'Divider', glyph: '—' },
 };
 
@@ -41,7 +42,7 @@ function summarise(block: Block): string {
     case 'socials':
       return block.items.map((i) => i.label).join(', ');
     case 'for-sale':
-      return `${block.domain} · ${block.priceTon} TON`;
+      return `${block.domain}, ${block.priceTon} TON`;
     case 'divider':
       return block.style;
     default:
@@ -60,92 +61,115 @@ export default function BlockList({
   addableTypes: readonly BlockType[];
   dispatch: (action: DraftAction) => void;
 }) {
+  const { t } = useLang();
   return (
-    <div className="space-y-2">
-      {blocks.map((block, i) => {
-        const open = openBlockId === block.id;
-        const meta = BLOCK_LABELS[block.type];
-        return (
-          <div
-            key={block.id}
-            className={`overflow-hidden rounded-2xl border transition-colors ${
-              open ? 'border-tg-link/30 bg-white/[0.04]' : 'border-white/[0.07] bg-white/[0.02]'
-            }`}
-          >
-            <div className="flex items-center gap-2 p-2.5">
-              <button
-                type="button"
-                onClick={() => dispatch({ kind: 'openBlock', id: open ? null : block.id })}
-                className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-sm">
-                  {meta.glyph}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-tg-text">{meta.name}</span>
-                  <span className="block truncate text-[11px] text-tg-hint">{summarise(block)}</span>
-                </span>
-              </button>
+    <div>
+      <ul className="border-t border-hairline">
+        {blocks.map((block, i) => {
+          const open = openBlockId === block.id;
+          const meta = BLOCK_LABELS[block.type];
+          return (
+            <li key={block.id} className="border-b border-hairline">
+              <div className="flex items-center gap-3 py-3">
+                <button
+                  type="button"
+                  onClick={() => dispatch({ kind: 'openBlock', id: open ? null : block.id })}
+                  aria-expanded={open}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-ink border font-serif text-[15px] ${
+                      open ? 'border-ink bg-ink text-paper' : 'border-hairline text-ink'
+                    }`}
+                    aria-hidden
+                  >
+                    {meta.glyph}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-medium text-ink">{meta.name}</span>
+                    <span className="block truncate text-[12px] text-graphite">{summarise(block)}</span>
+                  </span>
+                </button>
 
-              <div className="flex shrink-0 items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => dispatch({ kind: 'moveBlock', id: block.id, delta: -1 })}
-                  disabled={i === 0}
-                  aria-label="Move up"
-                  className="rounded-md px-1.5 py-1 text-tg-hint transition-colors hover:bg-white/5 hover:text-tg-text disabled:opacity-25 disabled:hover:bg-transparent"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  onClick={() => dispatch({ kind: 'moveBlock', id: block.id, delta: 1 })}
-                  disabled={i === blocks.length - 1}
-                  aria-label="Move down"
-                  className="rounded-md px-1.5 py-1 text-tg-hint transition-colors hover:bg-white/5 hover:text-tg-text disabled:opacity-25 disabled:hover:bg-transparent"
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  onClick={() => dispatch({ kind: 'removeBlock', id: block.id })}
-                  disabled={blocks.length <= 1}
-                  aria-label="Remove section"
-                  className="rounded-md px-1.5 py-1 text-tg-hint transition-colors hover:bg-white/5 hover:text-red-400 disabled:opacity-25 disabled:hover:bg-transparent"
-                >
-                  ×
-                </button>
+                <div className="flex shrink-0 items-center">
+                  <IconButton
+                    label="Move up"
+                    disabled={i === 0}
+                    onClick={() => dispatch({ kind: 'moveBlock', id: block.id, delta: -1 })}
+                  >
+                    <path d="M10 15V5M5 10l5-5 5 5" />
+                  </IconButton>
+                  <IconButton
+                    label="Move down"
+                    disabled={i === blocks.length - 1}
+                    onClick={() => dispatch({ kind: 'moveBlock', id: block.id, delta: 1 })}
+                  >
+                    <path d="M10 5v10M5 10l5 5 5-5" />
+                  </IconButton>
+                  <IconButton
+                    label="Remove section"
+                    disabled={blocks.length <= 1}
+                    onClick={() => dispatch({ kind: 'removeBlock', id: block.id })}
+                  >
+                    <path d="M5 5l10 10M15 5L5 15" />
+                  </IconButton>
+                </div>
               </div>
-            </div>
 
-            {open && (
-              <div className="space-y-2.5 border-t border-white/[0.06] p-3">
-                <BlockFields
-                  block={block}
-                  onChange={(patch) => dispatch({ kind: 'updateBlock', id: block.id, patch })}
-                />
-              </div>
-            )}
-          </div>
-        );
-      })}
+              {open && (
+                <div className="space-y-4 pb-5 pl-12">
+                  <BlockFields block={block} onChange={(patch) => dispatch({ kind: 'updateBlock', id: block.id, patch })} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
 
-      <div className="pt-1">
-        <p className="mb-1.5 text-xs font-medium text-tg-hint">Add a section</p>
-        <div className="flex flex-wrap gap-1.5">
+      <div className="mt-5">
+        <p className="mb-2 text-[13px] text-graphite">{t('addSection')}</p>
+        <div className="flex flex-wrap gap-2">
           {addableTypes.map((type) => (
             <button
               key={type}
               type="button"
               onClick={() => dispatch({ kind: 'addBlock', blockType: type })}
-              className="flex items-center gap-1.5 rounded-xl border border-dashed border-white/[0.14] px-2.5 py-1.5 text-xs font-medium text-tg-hint transition-colors hover:border-tg-link/40 hover:bg-white/[0.03] hover:text-tg-text"
+              className="btn-chip gap-2"
             >
-              <span>{BLOCK_LABELS[type].glyph}</span>
+              <span className="font-serif" aria-hidden>
+                {BLOCK_LABELS[type].glyph}
+              </span>
               {BLOCK_LABELS[type].name}
             </button>
           ))}
         </div>
       </div>
     </div>
+  );
+}
+
+function IconButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="flex h-9 w-8 items-center justify-center text-ink transition-opacity disabled:opacity-20"
+    >
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden>
+        {children}
+      </svg>
+    </button>
   );
 }

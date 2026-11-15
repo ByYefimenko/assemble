@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getSupportConfig } from '../api';
 import { useLang } from '../context/LangContext';
+import GitHubLink from '../components/GitHubLink';
 
 export default function Support() {
   const { t } = useLang();
@@ -15,46 +16,59 @@ export default function Support() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return <p className="text-sm text-tg-hint">{t('loading')}</p>;
-  }
+  if (loading) return <p className="mt-8 text-[14px] text-mist">{t('loading')}</p>;
+  if (error) return <p className="mt-8 body-copy">{error}</p>;
 
-  if (error) return <p className="text-sm text-red-400">{error}</p>;
+  const hasContact = !!(config?.contactTelegram || config?.contactX || config?.contactEmail);
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('supportTitle')}</h1>
-        <p className="mt-1 text-sm text-tg-hint">{t('supportIntro')}</p>
-      </div>
+    <div className="pt-6">
+      <h1 className="display-xl">{t('supportTitle')}</h1>
+      <p className="body-copy mt-3">{t('supportIntro')}</p>
 
       {config?.donateTonAddress && (
-        <section className="card-app">
-          <h2 className="mb-2 text-sm font-medium text-tg-text">{t('donateTon')}</h2>
-          {config.donateText && <p className="mb-3 text-sm text-tg-hint">{config.donateText}</p>}
-          <p className="break-all font-mono text-sm text-tg-link">{config.donateTonAddress}</p>
+        <section className="mt-8 border-t border-hairline pt-5">
+          <h2 className="display-md">{t('donateTon')}</h2>
+          {config.donateText && <p className="body-copy mt-2">{config.donateText}</p>}
+          <p className="mt-3 break-all font-mono text-[13px] text-ink">{config.donateTonAddress}</p>
         </section>
       )}
 
-      <section className="card-app">
-        <h2 className="mb-3 text-sm font-medium text-tg-text">{t('contact')}</h2>
-        <ul className="space-y-2 text-sm text-tg-hint">
-          {config?.contactTelegram && (
-            <li>Telegram: <span className="text-tg-link">{config.contactTelegram}</span></li>
-          )}
-          {config?.contactX && (
-            <li>X: <span className="text-tg-link">{config.contactX}</span></li>
-          )}
-          {config?.contactEmail && (
-            <li>Email: <span className="text-tg-link">{config.contactEmail}</span></li>
-          )}
-        </ul>
-        {config && !config.contactTelegram && !config.contactX && !config.contactEmail && (
-          <p className="text-sm text-tg-hint">{t('noContactConfigured')}</p>
+      <section className="mt-8 border-t border-hairline pt-5">
+        <h2 className="display-md">{t('contact')}</h2>
+        {hasContact ? (
+          <ul className="mt-3 space-y-2 text-[15px]">
+            {config?.contactTelegram && (
+              <li className="flex justify-between gap-4">
+                <span className="text-graphite">Telegram</span>
+                <span className="text-ink">{config.contactTelegram}</span>
+              </li>
+            )}
+            {config?.contactX && (
+              <li className="flex justify-between gap-4">
+                <span className="text-graphite">X</span>
+                <span className="text-ink">{config.contactX}</span>
+              </li>
+            )}
+            {config?.contactEmail && (
+              <li className="flex justify-between gap-4">
+                <span className="text-graphite">Email</span>
+                <span className="text-ink">{config.contactEmail}</span>
+              </li>
+            )}
+          </ul>
+        ) : (
+          <p className="body-copy mt-2">{t('noContactConfigured')}</p>
         )}
       </section>
 
-      <p className="text-xs text-tg-hint">{t('madeWith')}</p>
+      <section className="mt-8 border-t border-hairline pt-5">
+        <h2 className="display-md">{t('sourceCode')}</h2>
+        <p className="body-copy mt-2">{t('sourceCodeBody')}</p>
+        <GitHubLink withLabel className="mt-3 underline underline-offset-4" />
+      </section>
+
+      <p className="mt-12 text-[12px] text-mist">{t('madeWith')}</p>
     </div>
   );
 }

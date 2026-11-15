@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { FastifyReply, FastifyRequest } from 'fastify';
 
-export const ATTRIBUTION_URL = 'https://t.me/TonAssembleBot';
+export const ATTRIBUTION_URL = 'https://t.me/AssembleBot';
 
 export const RESERVED_SLUGS = new Set([
   'preview',
@@ -19,13 +19,6 @@ export const RESERVED_SLUGS = new Set([
   'tonconnect-manifest.json',
   'index.html',
 ]);
-
-export function is4nDomain(domain: string): boolean {
-  const lower = domain.trim().toLowerCase();
-  if (!lower.endsWith('.ton')) return false;
-  const label = lower.slice(0, -4);
-  return /^[0-9]{4}$/.test(label);
-}
 
 export function normalizeDomain(domain: string): string {
   return domain.toLowerCase();
@@ -50,7 +43,7 @@ export function sendNoCacheHtml(reply: FastifyReply, html: string) {
 export function readPublicIndex(): string {
   const indexPath = path.join(__dirname, '..', 'public', 'index.html');
   if (!fs.existsSync(indexPath)) {
-    return '<!doctype html><html><head><meta charset="utf-8"><title>TonAssemble</title></head><body><p>TonAssemble web app has not been built yet.</p></body></html>';
+    return '<!doctype html><html><head><meta charset="utf-8"><title>Assemble</title></head><body><p>Assemble web app has not been built yet.</p></body></html>';
   }
   return fs.readFileSync(indexPath, 'utf-8');
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
 import { publishSite, confirmPublish, getAccountLastTxHash } from '../api';
+import StepHero from '../components/StepHero';
 import { useLang } from '../context/LangContext';
 
 type Step = 'idle' | 'uploading' | 'sign' | 'sending' | 'confirming' | 'done' | 'error';
@@ -52,11 +53,7 @@ export default function Publish() {
     try {
       await tonConnectUI?.sendTransaction({
         validUntil: tx.validUntil,
-        messages: tx.messages.map((m) => ({
-          address: m.address,
-          amount: m.amount,
-          payload: m.payload,
-        })),
+        messages: tx.messages.map((m) => ({ address: m.address, amount: m.amount, payload: m.payload })),
       });
       setStep('confirming');
       const pollStart = Date.now();
@@ -80,18 +77,17 @@ export default function Publish() {
   };
 
   if (!id) {
-    return (
-      <div className="text-center text-tg-hint">
-        <p>{t('invalidSite')}</p>
-      </div>
-    );
+    return <p className="mt-8 body-copy">{t('invalidSite')}</p>;
   }
 
-  if (step === 'uploading') {
+  if (step === 'uploading' || step === 'sending' || step === 'confirming') {
+    const body = step === 'uploading' ? t('preparing') : step === 'sending' ? t('waitingSignature') : t('waitingConfirmation');
     return (
-      <div className="space-y-4 text-center py-4">
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('publishing')}</h1>
-        <p className="text-sm text-tg-hint">{t('preparing')}</p>
+      <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+        <StepHero variant="grid" title={t('publishingTitle')} body={body} />
+        <div className="mt-8 h-px w-24 overflow-hidden bg-hairline">
+          <div className="h-full w-1/2 bg-ink animate-loading-bar" />
+        </div>
       </div>
     );
   }
@@ -104,43 +100,29 @@ export default function Publish() {
         : '');
     const qrImageUrl =
       qrSignUrl &&
-      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrSignUrl)}&format=svg`;
+      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrSignUrl)}&format=svg&color=000000&bgcolor=ffffff`;
     return (
-      <div className="space-y-4">
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-tg-text">{t('linkDomainTitle')}</h1>
-        <p className="text-sm text-tg-hint">
-          {adnlLinkUrl ? t('linkDomainQrHint') : t('linkDomainSignHint')}
-        </p>
+      <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+        <StepHero
+          variant="right"
+          title={t('linkDomainTitle')}
+          body={adnlLinkUrl ? t('linkDomainQrHint') : t('linkDomainSignHint')}
+          compact
+        />
         {qrImageUrl && (
-          <div className="flex flex-col items-center gap-2">
-            <div className="rounded-xl bg-white p-3 shadow-lg">
-              <img src={qrImageUrl} width={220} height={220} alt="QR: sign to link domain" className="rounded-lg" />
+          <div className="mt-6 flex flex-col items-start gap-2">
+            <div className="rounded-ink border border-ink p-3">
+              <img src={qrImageUrl} width={200} height={200} alt="QR: sign to link domain" />
             </div>
-            <p className="text-xs text-tg-hint">{t('scanQrHint')}</p>
+            <p className="text-[12px] text-mist">{t('scanQrHint')}</p>
           </div>
         )}
-        {!connected && (
-          <p className="text-sm text-amber-400">{t('connectWalletToSign')}</p>
-        )}
-        <button
-          type="button"
-          onClick={onSign}
-          disabled={!connected}
-          className="btn-primary disabled:opacity-50"
-        >
-          {t('signInWallet')}
-        </button>
-      </div>
-    );
-  }
-
-  if (step === 'sending' || step === 'confirming') {
-    return (
-      <div className="space-y-4 text-center">
-        <h1 className="text-xl font-semibold text-tg-text">{t('publishing')}</h1>
-        <p className="text-sm text-tg-hint">
-          {step === 'sending' ? t('waitingSignature') : t('waitingConfirmation')}
-        </p>
+        {!connected && <p className="mt-4 text-[13px] text-graphite">{t('connectWalletToSign')}</p>}
+        <div className="mt-auto pt-8">
+          <button type="button" onClick={onSign} disabled={!connected} className="btn-ink">
+            {t('signInWallet')}
+          </button>
+        </div>
       </div>
     );
   }
@@ -149,52 +131,42 @@ export default function Publish() {
     const tonSiteUrl = publishedDomain ? `tonsite://${publishedDomain}` : previewUrlState;
     const qrUrl =
       tonSiteUrl &&
-      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(tonSiteUrl)}&format=svg`;
+      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(tonSiteUrl)}&format=svg&color=000000&bgcolor=ffffff`;
     return (
-      <div className="space-y-4 text-center">
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-emerald-400">{t('published')}</h1>
-        <p className="text-sm text-tg-hint">{t('siteLiveHint')}</p>
+      <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+        <StepHero variant="done" title={t('publishedTitle')} body={t('siteLiveHint')} compact />
+        {publishedDomain && <p className="display-md mt-5">{publishedDomain}</p>}
         {qrUrl && (
-          <div className="flex flex-col items-center gap-2">
-            <a
-              href={tonSiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block rounded-xl bg-white p-3 shadow-lg"
-              aria-label="Open site"
-            >
-              <img src={qrUrl} width={220} height={220} alt="QR code: open site" className="rounded-lg" />
-            </a>
-            <a
-              href={tonSiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-medium text-tg-link"
-            >
-              {t('tapToOpenSite')}
-            </a>
-          </div>
+          <a
+            href={tonSiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-block self-start rounded-ink border border-ink p-3"
+            aria-label={t('tapToOpenSite')}
+          >
+            <img src={qrUrl} width={200} height={200} alt="QR code: open site" />
+          </a>
         )}
-        <p className="text-xs text-tg-hint">
+        <p className="mt-4 text-[12px] leading-snug text-mist">
           {adnlLinkUrl ? t('siteServedViaProxy') : t('contentMayTakeTime')}
         </p>
-        <button
-          type="button"
-          onClick={() => navigate('/sites')}
-          className="block w-full rounded-xl border border-white/20 py-2.5 font-medium text-tg-text"
-        >
-          {t('mySites')}
-        </button>
+        <div className="mt-auto space-y-3 pt-8">
+          <a href={tonSiteUrl} target="_blank" rel="noopener noreferrer" className="btn-ink">
+            {t('tapToOpenSite')}
+          </a>
+          <button type="button" onClick={() => navigate('/sites')} className="btn-line">
+            {t('mySites')}
+          </button>
+        </div>
       </div>
     );
   }
 
   if (step === 'error') {
     return (
-      <div className="space-y-4">
-        <h1 className="text-[1.35rem] font-semibold tracking-tight text-red-400">{t('error')}</h1>
-        <p className="text-sm text-tg-hint">{error}</p>
-        <div className="flex flex-col gap-2">
+      <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+        <StepHero variant="left" title={t('somethingWrong')} body={error ?? undefined} compact />
+        <div className="mt-auto space-y-3 pt-8">
           <button
             type="button"
             onClick={() => {
@@ -202,15 +174,11 @@ export default function Publish() {
               setStep('idle');
               setRetryKey((k) => k + 1);
             }}
-            className="w-full rounded-xl bg-tg-button py-2.5 font-medium text-tg-button-text"
+            className="btn-ink"
           >
             {t('tryAgain')}
           </button>
-          <button
-            type="button"
-            onClick={() => navigate(`/preview/${id}`)}
-            className="w-full rounded-xl border border-white/20 py-2.5 font-medium text-tg-text"
-          >
+          <button type="button" onClick={() => navigate(`/preview/${id}`)} className="btn-line">
             {t('backToPreview')}
           </button>
         </div>

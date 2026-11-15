@@ -3,37 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --tg-theme-bg-color: #0a0c0f;
-  --tg-theme-text-color: #f0f2f5;
-  --tg-theme-hint-color: #8b92a0;
-  --tg-theme-link-color: #00b4d8;
-  --tg-theme-button-color: #0096c7;
-  --tg-theme-button-text-color: #fff;
-  --tg-theme-secondary-bg-color: #12151a;
-  --app-card-bg: rgba(18, 21, 26, 0.9);
-  --app-card-border: rgba(255, 255, 255, 0.06);
-  --app-radius: 20px;
-  --app-radius-sm: 14px;
-  --app-accent: linear-gradient(135deg, #0088cc 0%, #00c6a0 100%);
-  --app-glass: rgba(255, 255, 255, 0.03);
-}
-
-.force-dark {
-  --tg-theme-bg-color: #0a0c0f !important;
-  --tg-theme-text-color: #f0f2f5 !important;
-  --tg-theme-hint-color: #8b92a0 !important;
-  --tg-theme-secondary-bg-color: #12151a !important;
+  --paper: #ffffff;
+  --fog: #f1f1f1;
+  --ink: #000000;
+  --graphite: #4a4a4a;
+  --mist: #9a9a9a;
+  --hairline: #e4e4e4;
+  --tg-theme-bg-color: var(--paper);
+  --tg-theme-text-color: var(--ink);
 }
 
 html {
   overflow-x: hidden;
+  background: var(--paper);
 }
 
 body {
   margin: 0;
-  font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--tg-theme-bg-color);
-  color: var(--tg-theme-text-color);
+  font-family: 'Figtree', 'Avenir Next', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -46,56 +35,138 @@ body {
   overflow-x: hidden;
 }
 
+/* Display type: the serif carries the voice, so weight stays moderate and tracking tight. */
 @layer components {
-  .card-app {
-    @apply rounded-[20px] p-5;
-    background: var(--app-card-bg);
-    border: 1px solid var(--app-card-border);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  .display {
+    font-family: 'Newsreader', 'Times New Roman', Georgia, serif;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 48;
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+    @apply text-ink;
   }
-  .btn-primary {
-    @apply w-full rounded-2xl py-3 font-semibold transition-all active:scale-[0.98];
-    background: linear-gradient(135deg, #0088cc 0%, #0096c7 50%, #00b4a7 100%);
-    color: var(--tg-theme-button-text-color);
-    box-shadow: 0 4px 14px rgba(0, 150, 199, 0.35);
+  .display-xl {
+    @apply display text-[2.1rem];
   }
-  .btn-primary:hover {
-    box-shadow: 0 6px 20px rgba(0, 150, 199, 0.45);
+  .display-lg {
+    @apply display text-[1.75rem];
   }
-  .btn-secondary {
-    @apply w-full rounded-2xl border py-3 font-medium text-tg-text transition-all active:scale-[0.98];
-    border-color: var(--app-card-border);
-    background: var(--app-glass);
+  .display-md {
+    @apply display text-[1.3rem];
   }
-  .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.06);
+
+  .body-copy {
+    @apply text-[15px] leading-[1.6] text-graphite;
   }
-  .input-app {
-    @apply w-full rounded-2xl border px-4 py-3 text-tg-text placeholder:text-tg-hint transition-colors;
-    border-color: var(--app-card-border);
-    background: rgba(0, 0, 0, 0.25);
+
+  .cap {
+    @apply text-[12px] font-medium uppercase tracking-cap;
   }
-  .input-app:focus {
+
+  /* Primary action: solid ink, nearly square, caps tracked like the reference. */
+  .btn-ink {
+    @apply flex w-full items-center justify-center rounded-ink bg-ink px-5 py-[15px] text-paper cap transition-opacity active:opacity-80 disabled:opacity-30;
+  }
+  /* Secondary action: same shape, hairline. */
+  .btn-line {
+    @apply flex w-full items-center justify-center rounded-ink border border-ink bg-paper px-5 py-[14px] text-ink cap transition-colors active:bg-fog disabled:opacity-30;
+  }
+  /* Tertiary: small hairline chip. */
+  .btn-chip {
+    @apply inline-flex items-center justify-center rounded-ink border border-hairline bg-paper px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-ink active:bg-fog disabled:opacity-30;
+  }
+  .btn-chip-active {
+    @apply border-ink bg-ink text-paper hover:border-ink;
+  }
+
+  /* Inputs are a rule on the page, not a box. */
+  .input-line {
+    @apply w-full border-0 border-b border-ink bg-transparent px-0 py-2.5 text-[16px] text-ink placeholder:text-mist;
+    border-radius: 0;
+  }
+  .input-line:focus {
     outline: none;
-    border-color: rgba(0, 180, 216, 0.4);
-    box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.1);
+    box-shadow: 0 1px 0 0 var(--ink);
   }
+  .input-line-soft {
+    @apply input-line border-hairline;
+  }
+  .input-line-soft:focus {
+    @apply border-ink;
+  }
+  select.input-line {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.5'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    padding-right: 20px;
+  }
+
+  /* Square check used for domain status and task rows. */
+  .check-ink {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-ink border border-ink;
+  }
+  .check-ink-on {
+    @apply bg-ink text-paper;
+  }
+
+  .rule {
+    @apply border-t border-hairline;
+  }
+
+  /* Underlined text tabs. */
+  .tab-line {
+    @apply relative pb-2.5 text-[14px] font-medium text-mist transition-colors;
+  }
+  .tab-line-active {
+    @apply text-ink;
+  }
+  .tab-line-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--ink);
+  }
+}
+
+/* TonConnect renders its own button; square its corners to match. */
+tc-root button,
+[data-tc-connect-button] {
+  border-radius: 4px !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 @keyframes loading-bar {
   0%, 100% { transform: translateX(-100%); }
   50% { transform: translateX(100%); }
 }
-
 .animate-loading-bar {
   animation: loading-bar 1.2s ease-in-out infinite;
 }
 
-.animate-loading-pulse {
-  animation: loading-pulse 2s ease-in-out infinite;
+@keyframes blob-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -6px, 0) rotate(-1.2deg); }
+}
+.blob-drift {
+  transform-origin: 50% 50%;
+  animation: blob-drift 9s ease-in-out infinite;
 }
 
-@keyframes loading-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) {
+  .blob-drift,
+  .animate-loading-bar {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

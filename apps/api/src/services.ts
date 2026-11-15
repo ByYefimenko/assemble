@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Address } from '@ton/core';
-import { Db, DomainRow, SiteRow, UserRow, hashAccessKey } from '@ton-site-builder/db';
+import { Db, DomainRow, SiteRow, UserRow } from '@ton-site-builder/db';
 import { TonClientProvider, normalizeTxHash } from '@ton-site-builder/blockchain';
 import { DomainService as TonDomainService } from '@ton-site-builder/dns';
 import { TonStorageService } from '@ton-site-builder/storage';
@@ -21,7 +21,7 @@ import type {
   UpdateSiteBody,
   VerifyDomainBody,
 } from './schemas';
-import { ATTRIBUTION_URL, is4nDomain, normalizeDomain, normalizeSlug } from './utils';
+import { ATTRIBUTION_URL, normalizeDomain, normalizeSlug } from './utils';
 import type { TonTransaction } from '@ton-site-builder/dns';
 
 const DNS_TX_AMOUNT_NANOTONS = '200000000';
@@ -108,8 +108,6 @@ export class DomainWorkflowService {
 
   async verifyDomain(userTelegramId: string, body: VerifyDomainBody) {
     const domainLower = normalizeDomain(body.domain);
-    this.consumeAccessKeyIfRequired(domainLower, body.accessKey, 'Get a key from the bot: /key');
-
     const user = requireWalletConnected(this.db, userTelegramId);
 
     try {
@@ -134,21 +132,6 @@ export class DomainWorkflowService {
     }
   }
 
-  consumeAccessKeyIfRequired(domain: string, accessKey: string | undefined, botHint: string): void {
-    if (is4nDomain(domain)) return;
-
-    if (!accessKey?.trim()) {
-      throw new AppError(403, {
-        ok: false,
-        error: `Only 4N domains (4 digits .ton) are allowed without an access key. ${botHint}`,
-        requiresAccessKey: true,
-      });
-    }
-
-    if (!this.db.consumeAccessKey(hashAccessKey(accessKey))) {
-      throw new AppError(403, { ok: false, error: 'Invalid or already used access key' });
-    }
-  }
 }
 
 export class SiteWorkflowService {
@@ -180,8 +163,6 @@ export class SiteWorkflowService {
 
   createSite(userTelegramId: string, body: CreateSiteBody, domainWorkflow: DomainWorkflowService) {
     const domainLower = normalizeDomain(body.domain);
-    domainWorkflow.consumeAccessKeyIfRequired(domainLower, body.accessKey, 'Use /key in the bot.');
-
     requireWalletConnected(this.db, userTelegramId);
 
     const domainRow = this.db.getDomainByName(domainLower);

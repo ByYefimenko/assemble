@@ -1,5 +1,6 @@
 import { ReactNode, useMemo, useState } from 'react';
 import type { SiteDocument } from '@ton-site-builder/templates/editor';
+import { useLang } from '../context/LangContext';
 import BlockList from './BlockList';
 import LivePreview from './LivePreview';
 import TemplateGallery from './TemplateGallery';
@@ -16,7 +17,7 @@ export interface SiteBuilderProps {
   /** Preset id, highlighted in the gallery. */
   presetId: string | null;
   onPresetChange: (presetId: string) => void;
-  /** Rendered above the tabs: domain, slug, access key. */
+  /** Rendered above the tabs: domain and slug. */
   header?: ReactNode;
   /** Rendered at the bottom: the submit button and any errors. */
   footer?: (doc: SiteDocument) => ReactNode;
@@ -28,12 +29,6 @@ export interface SiteBuilderProps {
   docTransform?: (doc: SiteDocument) => SiteDocument;
 }
 
-const TABS: Array<{ id: BuilderTab; label: string }> = [
-  { id: 'design', label: 'Template' },
-  { id: 'sections', label: 'Sections' },
-  { id: 'theme', label: 'Style' },
-];
-
 export default function SiteBuilder({
   initialDoc,
   presetId,
@@ -43,42 +38,42 @@ export default function SiteBuilder({
   showGallery = true,
   docTransform,
 }: SiteBuilderProps) {
+  const { t } = useLang();
   const { doc, openBlockId, dispatch, addableTypes } = useSiteDraft(initialDoc);
   const [tab, setTab] = useState<BuilderTab>(showGallery ? 'design' : 'sections');
 
-  const effectiveDoc = useMemo(
-    () => (docTransform ? docTransform(doc) : doc),
-    [doc, docTransform]
-  );
+  const effectiveDoc = useMemo(() => (docTransform ? docTransform(doc) : doc), [doc, docTransform]);
 
-  const tabs = showGallery ? TABS : TABS.filter((t) => t.id !== 'design');
+  const tabs: Array<{ id: BuilderTab; label: string }> = [
+    { id: 'design', label: t('templateTab') },
+    { id: 'sections', label: t('sectionsTab') },
+    { id: 'theme', label: t('styleTab') },
+  ].filter((x) => showGallery || x.id !== 'design') as Array<{ id: BuilderTab; label: string }>;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {header}
 
       <LivePreview doc={effectiveDoc} />
 
-      <div className="flex gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-1">
-        {tabs.map((t) => (
+      <div className="flex gap-6 border-b border-hairline" role="tablist">
+        {tabs.map((x) => (
           <button
-            key={t.id}
+            key={x.id}
             type="button"
-            onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-              tab === t.id ? 'bg-tg-button text-tg-button-text' : 'text-tg-hint hover:bg-white/5 hover:text-tg-text'
-            }`}
+            role="tab"
+            aria-selected={tab === x.id}
+            onClick={() => setTab(x.id)}
+            className={`tab-line ${tab === x.id ? 'tab-line-active' : ''}`}
           >
-            {t.label}
+            {x.label}
           </button>
         ))}
       </div>
 
       {tab === 'design' && showGallery && (
-        <div className="space-y-2">
-          <p className="text-xs text-tg-hint">
-            Pick a ready-made starting point, then change anything you like in Sections and Style.
-          </p>
+        <div className="space-y-3">
+          <p className="text-[13px] text-graphite">{t('templateHint')}</p>
           <TemplateGallery
             value={presetId}
             onPick={(id) => {
@@ -91,12 +86,7 @@ export default function SiteBuilder({
       )}
 
       {tab === 'sections' && (
-        <BlockList
-          blocks={doc.blocks}
-          openBlockId={openBlockId}
-          addableTypes={addableTypes}
-          dispatch={dispatch}
-        />
+        <BlockList blocks={doc.blocks} openBlockId={openBlockId} addableTypes={addableTypes} dispatch={dispatch} />
       )}
 
       {tab === 'theme' && (

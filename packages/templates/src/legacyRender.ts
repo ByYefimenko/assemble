@@ -11,7 +11,7 @@ export interface LegacyRenderOptions {
   attributionUrl?: string;
 }
 
-const TONASSEMBLE_BOT_URL = 'https://t.me/TonAssembleBot';
+const ASSEMBLE_BOT_URL = 'https://t.me/AssembleBot';
 
 /** Shared design tokens for all TON site templates */
 const TF_BASE_STYLES = `
@@ -55,9 +55,9 @@ function accentOverride(hex: string | undefined): string {
 }
 
 function renderAttribution(options?: LegacyRenderOptions): string {
-  const url = options?.attributionUrl ?? TONASSEMBLE_BOT_URL;
+  const url = options?.attributionUrl ?? ASSEMBLE_BOT_URL;
   const safeUrl = htmlEscape(url);
-  return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="tf-badge">Made with TonAssemble</a>`;
+  return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="tf-badge">Made with Assemble</a>`;
 }
 
 export function renderLinktree(data: LinktreeData, options?: LegacyRenderOptions): string {
@@ -361,7 +361,7 @@ export function renderForSale(data: ForSaleData, options?: LegacyRenderOptions):
     ${description}
     <section class="meta">
       <div>Interested? Reach out:</div>
-      ${contactLines.join('') || '<div class="contact-item">Contact details available via TonAssemble.</div>'}
+      ${contactLines.join('') || '<div class="contact-item">Contact details available via Assemble.</div>'}
       <div class="hint">
         Ownership is verified on-chain. Final sale is completed via a secure TON transfer.
       </div>

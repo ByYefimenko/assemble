@@ -21,12 +21,12 @@ export const siteSchema = z.object({
 
 export type SiteDocument = z.infer<typeof siteSchema>;
 
-export const ATTRIBUTION_FALLBACK_URL = 'https://t.me/TonAssembleBot';
+export const ATTRIBUTION_FALLBACK_URL = 'https://t.me/AssembleBot';
 
 export interface RenderOptions {
   /** Badge link target; defaults to the bot URL. */
   attributionUrl?: string;
-  /** Set false to omit the "Made with TonAssemble" badge. */
+  /** Set false to omit the "Made with Assemble" badge. */
   attribution?: boolean;
 }
 
@@ -54,7 +54,7 @@ function renderAttribution(options?: RenderOptions): string {
   const url = options?.attributionUrl ?? ATTRIBUTION_FALLBACK_URL;
   return `<footer class="tf-foot"><a href="${safeUrl(
     url
-  )}" target="_blank" rel="noopener noreferrer" class="tf-badge">Made with TonAssemble</a></footer>`;
+  )}" target="_blank" rel="noopener noreferrer" class="tf-badge">Made with Assemble</a></footer>`;
 }
 
 /**

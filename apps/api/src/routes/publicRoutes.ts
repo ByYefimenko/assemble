@@ -32,7 +32,7 @@ export async function registerPublicRoutes(
     reply.header('Content-Type', 'application/json; charset=utf-8');
     return reply.send({
       url: env.PUBLIC_BASE_URL,
-      name: 'TonAssemble',
+      name: 'Assemble',
       iconUrl: `${env.PUBLIC_BASE_URL}/static/icon.png`,
     });
   });

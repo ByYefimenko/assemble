@@ -1,7 +1,7 @@
 {
   "name": "@ton-site-builder/dns",
   "version": "1.0.0",
-  "description": ".ton DNS verification and transaction helpers for TonAssemble.",
+  "description": ".ton DNS verification and transaction helpers for Assemble.",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
