@@ -1,4 +1,4 @@
-export const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/ByYefimenko/ton-assemble';
+export const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/ByYefimenko/assemble';
 
 /** GitHub mark linking to the source repository. */
 export default function GitHubLink({ className = '', withLabel = false }: { className?: string; withLabel?: boolean }) {

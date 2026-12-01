@@ -1,6 +1,6 @@
 # Assemble
 
-[![CI](https://github.com/turrz/ton-assemble/actions/workflows/ci.yml/badge.svg)](https://github.com/turrz/ton-assemble/actions/workflows/ci.yml)
+[![CI](https://github.com/ByYefimenko/assemble/actions/workflows/ci.yml/badge.svg)](https://github.com/ByYefimenko/assemble/actions/workflows/ci.yml)
 
 Assemble is a Telegram Mini App for building and publishing a website on a `.ton` domain in four steps: connect a wallet, prove you own the domain, design the page, publish it on chain.
 
@@ -197,7 +197,7 @@ Web app `.env`:
 VITE_API_URL=https://your-public-app-url
 VITE_TON_NETWORK=mainnet
 # Optional: link behind the GitHub mark in the app menu and Support page
-VITE_GITHUB_URL=https://github.com/ByYefimenko/ton-assemble
+VITE_GITHUB_URL=https://github.com/ByYefimenko/assemble
 ```
 
 ## License
