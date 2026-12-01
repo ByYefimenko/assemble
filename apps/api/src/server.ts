@@ -33,6 +33,7 @@ const db = new Db({ dbPath: env.DB_PATH });
 const tonClientProvider = new TonClientProvider({
   rpcUrl: env.TON_RPC_URL,
   network: env.TON_NETWORK,
+  apiKey: env.TON_API_KEY,
 });
 const dnsService = new DomainService({ clientProvider: tonClientProvider });
 const storageService =

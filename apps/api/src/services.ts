@@ -397,8 +397,7 @@ export class WalletWorkflowService {
 
   async getAccountLastTx(address: string) {
     try {
-      const acc = await this.tonClientProvider.getAccountState(Address.parse(address));
-      const lastHash = acc.account.last?.hash;
+      const lastHash = await this.tonClientProvider.getLastTxHash(Address.parse(address));
       if (!lastHash) return { hash: null };
       return { hash: normalizeTxHash(lastHash) };
     } catch {

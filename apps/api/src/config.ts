@@ -14,6 +14,7 @@ const envSchema = z
     DB_PATH: z.string().default('./data/assemble.sqlite'),
     TON_RPC_URL: z.string().min(1),
     TON_NETWORK: z.enum(['mainnet']).default('mainnet'),
+    TON_API_KEY: z.string().optional(),
     TON_PROXY_ADNL_HEX: z.string().optional(),
     TON_STORAGE_DAEMON_BIN: z.string().optional(),
     TON_STORAGE_DAEMON_HOST: z.string().optional(),

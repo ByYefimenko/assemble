@@ -45,11 +45,9 @@ export class DomainService {
 
   async resolveOwner(domain: string): Promise<string> {
     const itemAddrObj = await this.resolveDomainNftAddress(domain);
-    const client = await this.clientProvider.getClient();
-    const seqno = await this.clientProvider.getLastSeqno();
-    const dataRes = await client.runMethod(seqno, itemAddrObj, 'get_nft_data');
     // get_nft_data returns (int, int, slice, slice, cell)
-    return this.parseAddressFromResult(dataRes.result[3]);
+    const stack = await this.clientProvider.runGetMethod(itemAddrObj, 'get_nft_data');
+    return this.parseAddressFromResult(stack[3]);
   }
 
   async buildSetSiteRecordTxAdnl(
@@ -89,16 +87,13 @@ export class DomainService {
   }
 
   async waitForTx(txHashHex: string, address: string, timeoutMs = 120000): Promise<boolean> {
-    const client = await this.clientProvider.getClient();
     const addr = Address.parse(address);
     const deadline = Date.now() + timeoutMs;
     const targetHex = txHashHex.replace(/^0x/, '').toLowerCase();
 
     while (Date.now() < deadline) {
-      const seqno = await this.clientProvider.getLastSeqno();
-      const acc = await client.getAccount(seqno, addr);
-      const lastHash = acc.account.last?.hash;
-      if (typeof lastHash === 'string') {
+      const lastHash = await this.clientProvider.getLastTxHash(addr);
+      if (lastHash) {
         const currentHex = normalizeTxHash(lastHash).toLowerCase();
         if (currentHex === targetHex) {
           return true;
@@ -112,21 +107,18 @@ export class DomainService {
   /** Resolve the on-chain DNS NFT contract for a `.ton` domain label. */
   private async resolveDomainNftAddress(domain: string): Promise<Address> {
     const { label } = this.parseTonDomain(domain);
-    const client = await this.clientProvider.getClient();
-    const seqno = await this.clientProvider.getLastSeqno();
 
     const domainCell = beginCell().storeBuffer(Buffer.from(label, 'utf-8')).endCell();
     const labelHash = Cell.fromBoc(domainCell.toBoc())[0].hash();
     const index = BigInt('0x' + labelHash.toString('hex'));
 
-    const res = await client.runMethod(
-      seqno,
+    const stack = await this.clientProvider.runGetMethod(
       TON_DNS_COLLECTION_ADDRESS,
       'get_nft_address_by_index',
       [{ type: 'int', value: index } as TupleItem]
     );
 
-    return Address.parse(this.parseAddressFromResult(res.result[0]));
+    return Address.parse(this.parseAddressFromResult(stack[0]));
   }
 
   private buildDnsChangeMessage(
