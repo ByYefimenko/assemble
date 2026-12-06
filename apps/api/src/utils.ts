@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { FastifyReply, FastifyRequest } from 'fastify';
 
-export const ATTRIBUTION_URL = 'https://t.me/AssembleBot';
+export const ATTRIBUTION_URL = 'https://t.me/AssembleApp';
 
 export const RESERVED_SLUGS = new Set([
   'preview',

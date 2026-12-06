@@ -11,7 +11,7 @@ export interface LegacyRenderOptions {
   attributionUrl?: string;
 }
 
-const ASSEMBLE_BOT_URL = 'https://t.me/AssembleBot';
+const ASSEMBLE_BOT_URL = 'https://t.me/AssembleApp';
 
 /** Shared design tokens for all TON site templates */
 const TF_BASE_STYLES = `

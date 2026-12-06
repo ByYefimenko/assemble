@@ -21,7 +21,7 @@ export const siteSchema = z.object({
 
 export type SiteDocument = z.infer<typeof siteSchema>;
 
-export const ATTRIBUTION_FALLBACK_URL = 'https://t.me/AssembleBot';
+export const ATTRIBUTION_FALLBACK_URL = 'https://t.me/AssembleApp';
 
 export interface RenderOptions {
   /** Badge link target; defaults to the bot URL. */
